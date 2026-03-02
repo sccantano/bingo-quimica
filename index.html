@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Bingo Químico</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: radial-gradient(circle, #0d47a1, #000);
+    color: white;
+    height: 100vh;
+}
+
+#contenedor {
+    display: flex;
+    height: 100%;
+}
+
+#zonaJuego {
+    flex: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+h1 {
+    margin-bottom: 10px;
+    font-size: 2.4em;
+}
+
+#bombo {
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    border: 8px solid rgba(255,255,255,0.5);
+    position: relative;
+    background: rgba(255,255,255,0.08);
+    overflow: hidden;
+}
+
+.bola-dentro {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: radial-gradient(circle at top, #fff, #90caf9);
+    animation: flotar 6s infinite alternate ease-in-out;
+}
+
+@keyframes flotar {
+    from { transform: translateY(0); }
+    to { transform: translateY(25px); }
+}
+
+#bolaSalida {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: radial-gradient(circle at top, #ffffff, #64b5f6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    margin-top: 20px;
+    box-shadow: 0 0 30px rgba(255,255,255,0.8);
+}
+
+#textoBola {
+    font-size: 1.3em;
+    font-weight: bold;
+    color: #0d47a1;
+    text-align: center;
+}
+
+button {
+    margin-top: 15px;
+    padding: 15px 30px;
+    font-size: 1.3em;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    background-color: #00e676;
+    color: #003300;
+}
+
+#reiniciar {
+    background-color: #ff5252;
+    color: white;
+    margin-left: 10px;
+}
+
+#historial {
+    flex: 1;
+    background: rgba(0,0,0,0.5);
+    padding: 15px;
+}
+
+#historial h2 {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+#lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 6px;
+    list-style: none;
+    padding: 0;
+    font-size: 0.85em;
+}
+
+#lista li {
+    padding: 6px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 6px;
+    text-align: center;
+    cursor: pointer;
+}
+#lista li:hover {
+    background: rgba(255,255,255,0.3);
+}
+</style>
+</head>
+
+<body>
+
+<div id="contenedor">
+
+    <div id="zonaJuego">
+        <h1>🎲 Bingo de la Tabla Periódica</h1>
+
+        <div id="bombo"></div>
+
+        <div id="bolaSalida">
+            <div id="textoBola"></div>
+        </div>
+
+        <div>
+            <button id="sacar">Sacar bola</button>
+            <button id="reiniciar">Reiniciar</button>
+        </div>
+    </div>
+
+    <div id="historial">
+        <h2>🧾 Han salido</h2>
+        <ul id="lista"></ul>
+    </div>
+
+</div>
+
+<script>
+const elementosOriginales = [
+ {nombre:"Hidrógeno", simbolo:"H"},
+ {nombre:"Litio", simbolo:"Li"},
+ {nombre:"Sodio", simbolo:"Na"},
+ {nombre:"Potasio", simbolo:"K"},
+ {nombre:"Rubidio", simbolo:"Rb"},
+ {nombre:"Cesio", simbolo:"Cs"},
+ {nombre:"Francio", simbolo:"Fr"},
+ {nombre:"Berilio", simbolo:"Be"},
+ {nombre:"Magnesio", simbolo:"Mg"},
+ {nombre:"Calcio", simbolo:"Ca"},
+ {nombre:"Estroncio", simbolo:"Sr"},
+ {nombre:"Bario", simbolo:"Ba"},
+ {nombre:"Radio", simbolo:"Ra"},
+ {nombre:"Boro", simbolo:"B"},
+ {nombre:"Aluminio", simbolo:"Al"},
+ {nombre:"Carbono", simbolo:"C"},
+ {nombre:"Nitrógeno", simbolo:"N"},
+ {nombre:"Fósforo", simbolo:"P"},
+ {nombre:"Oxígeno", simbolo:"O"},
+ {nombre:"Azufre", simbolo:"S"},
+ {nombre:"Selenio", simbolo:"Se"},
+ {nombre:"Flúor", simbolo:"F"},
+ {nombre:"Cloro", simbolo:"Cl"},
+ {nombre:"Bromo", simbolo:"Br"},
+ {nombre:"Yodo", simbolo:"I"},
+ {nombre:"Helio", simbolo:"He"},
+ {nombre:"Argón", simbolo:"Ar"},
+ {nombre:"Hierro", simbolo:"Fe"},
+ {nombre:"Cobalto", simbolo:"Co"},
+ {nombre:"Cobre", simbolo:"Cu"},
+ {nombre:"Níquel", simbolo:"Ni"},
+ {nombre:"Zinc", simbolo:"Zn"},
+ {nombre:"Plata", simbolo:"Ag"},
+ {nombre:"Mercurio", simbolo:"Hg"},
+ {nombre:"Oro", simbolo:"Au"},
+ {nombre:"Cadmio", simbolo:"Cd"},
+ {nombre:"Platino", simbolo:"Pt"}
+];
+
+let elementos = [...elementosOriginales];
+let simboloVisible = false;
+
+const bolaSalida = document.getElementById("bolaSalida");
+const textoBola = document.getElementById("textoBola");
+const lista = document.getElementById("lista");
+const bombo = document.getElementById("bombo");
+
+function crearBolasDentro() {
+    bombo.innerHTML = "";
+    for (let i = 0; i < 18; i++) {
+        const b = document.createElement("div");
+        b.className = "bola-dentro";
+        b.style.left = Math.random()*260 + "px";
+        b.style.top = Math.random()*260 + "px";
+        bombo.appendChild(b);
+    }
+}
+
+document.getElementById("sacar").onclick = () => {
+    if (elementos.length === 0) return;
+
+    const i = Math.floor(Math.random() * elementos.length);
+    const elem = elementos.splice(i, 1)[0];
+
+    simboloVisible = false;
+    bolaSalida.style.display = "flex";
+    textoBola.innerHTML = elem.nombre;
+
+    const li = document.createElement("li");
+    li.textContent = elem.nombre;
+
+    li.onclick = () => {
+        simboloVisible = !simboloVisible;
+        textoBola.innerHTML = simboloVisible
+            ? `${elem.nombre}<br><strong style="font-size:2em">${elem.simbolo}</strong>`
+            : elem.nombre;
+    };
+
+    lista.appendChild(li);
+};
+
+document.getElementById("reiniciar").onclick = () => {
+    elementos = [...elementosOriginales];
+    lista.innerHTML = "";
+    bolaSalida.style.display = "none";
+    crearBolasDentro();
+};
+
+crearBolasDentro();
+</script>
+
+</body>
+</html>
